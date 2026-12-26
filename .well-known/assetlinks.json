@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.baadishav_bit.kathabox",
+        "sha256_cert_fingerprints": ["D1:C3:75:72:73:9D:3B:C7:68:7B:6F:9F:CD:CE:59:99:47:C1:E5:78:1B:CF:F8:95:17:A4:00:4A:E9:C3:19:4E"]
+      }
+    }]
