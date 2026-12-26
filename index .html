@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KathaBox</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6d28d9">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="A Telugu story app for young children. Pick a story card, read it with large text, hear it read aloud where the device has a Telugu voice, and see its moral. A kids storybook in bright colors.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tammudu+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6e9;--card:#fff;--ink:#2d1b4e;--soft:#ffe8c2}
+@media(prefers-color-scheme:dark){:root{--bg:#171128;--card:#261d3d;--ink:#f7f0ff;--soft:#3b2d5c}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo Tammudu 2',system-ui,sans-serif;line-height:1.6}
+main{max-width:560px;margin:auto;padding:16px 16px 40px}
+header{display:flex;gap:14px;align-items:center;padding:20px;margin-bottom:18px;border-radius:28px;color:#fff;background:linear-gradient(135deg,#4c1d95,#7c3aed 60%,#db2777)}
+header[hidden],#list[hidden]{display:none}
+h1{margin:0;font-size:2.2rem;line-height:1.2}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.35}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{display:flex;flex-direction:column;justify-content:flex-start;background:var(--card);border-radius:24px;padding:0 0 10px;overflow:hidden;box-shadow:0 6px 18px #0002;line-height:1.4}
+.card b{display:block;padding:8px 10px 0}
+.cover{display:block;align-self:stretch;text-align:center;font-size:2.8rem;padding:30px 4px;white-space:nowrap}
+.c0{background:linear-gradient(160deg,#fbbf24,#f472b6)}
+.c1{background:linear-gradient(160deg,#38bdf8,#4ade80)}
+.c2{background:linear-gradient(160deg,#fde047,#fb923c)}
+.c3{background:linear-gradient(160deg,#818cf8,#2dd4bf)}
+.scene{display:block;text-align:center;font-size:5rem;padding:40px 0;border-radius:28px;margin:12px 0}
+h2{text-align:center;margin:8px 0}
+.text{background:var(--card);border-radius:24px;padding:18px;font-size:1.35rem;min-height:5em}
+.btn{background:var(--soft);border-radius:99px;padding:8px 18px;margin:0 6px 8px 0;font-weight:600}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.moral{background:var(--soft);border-radius:24px;padding:14px 18px;margin-top:12px;font-size:1.2rem}
+#gbtn[hidden]{display:none}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile{aspect-ratio:1;border-radius:18px;font-size:2rem;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+.tile.open{background:var(--soft)}
+.tile:disabled{opacity:1}
+.opt{display:block;width:100%;margin-top:10px;background:var(--soft);border-radius:18px;padding:12px;font-size:1.2rem}
+#board{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;max-width:360px;margin:auto}
+#board i{aspect-ratio:1;border-radius:5px;background:var(--soft);font-style:normal;font-size:1.1rem;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#board i.body{background:#22c55e}#board i.head{background:#15803d}
+#start[hidden]{display:none}
+#pad{display:grid;grid-template-areas:". u ." "l d r";gap:8px;max-width:240px;margin:14px auto 0}
+#pad button{background:#7c3aed;color:#fff;border-radius:18px;padding:14px;font-size:1.4rem;touch-action:manipulation}
+</style>
+</head>
+<body>
+<main>
+<header id="hero"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M8 26l24 9v23L8 48z" fill="#f59e0b"/><path d="M56 26l-24 9v23l24-10z" fill="#d97706"/><path d="M32 35L8 26 2 36l23 9z" fill="#fbbf24"/><path d="M32 35l24-9 6 10-23 9z" fill="#fcd34d"/><path d="M32 3l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="#fde68a"/></svg><div><h1>KathaBox</h1><div>చిన్నారుల కథల పెట్టె ✨</div></div></header>
+<div id="list"></div>
+<button class="btn" id="gbtn" style="width:100%;margin-top:16px;padding:14px;font-size:1.2rem">🎮 ఆటలు ఆడదాం</button>
+<article id="story" hidden></article>
+<section id="game" hidden></section>
+</main>
+<script>
+const S=[
+{e:"⚽🐱",t:"నిజం చెప్పిన చింటూ",m:"తప్పు చేస్తే ఒప్పుకోవాలి.",p:["చింటూకు బంతి ఆట అంటే చాలా ఇష్టం. \"ఇంట్లో బంతి ఆడకు\" అని అమ్మమ్మ ఎప్పుడూ చెప్పేది.","ఒక రోజు చింటూ ఇంట్లోనే బంతి విసిరాడు. ధడేల్! అమ్మమ్మ పూలకుండీ పగిలిపోయింది.","చింటూ భయపడి, \"పిల్లి మిన్నీ పగలగొట్టింది\" అన్నాడు. అమ్మమ్మ మిన్నీని బయటకు పంపింది.","బయట చలిలో మిన్నీ అరుపు విని చింటూకు బాధ కలిగింది. \"అమ్మమ్మా, కుండీ పగలగొట్టింది నేనే\" అని చెప్పాడు.","అమ్మమ్మ నవ్వి, \"నువ్వు నిజం చెప్పావు, అదే నాకు సంతోషం\" అంది. మిన్నీ మళ్ళీ ఇంట్లోకి వచ్చింది."]},
+{e:"🐜🕊️",t:"చీమ మరియు పావురం",m:"సహాయం చేస్తే సహాయం దొరుకుతుంది.",p:["ఒక చిన్న చీమ నీళ్ళు తాగుతూ చెరువులో పడిపోయింది.","చెట్టు మీద ఉన్న పావురం అది చూసి ఒక ఆకును కిందకు వేసింది. చీమ ఆకు ఎక్కి ఒడ్డుకు చేరింది.","కొన్ని రోజుల తర్వాత ఒక వేటగాడు పావురం వైపు వల విసరబోయాడు.","చీమ వెంటనే అతని కాలు కుట్టింది. పావురం ఎగిరిపోయింది."]},
+{e:"🥭👧",t:"మీనా మామిడిపండు",m:"పంచుకుంటే సంతోషం పెరుగుతుంది.",p:["మీనాకు ఒక పెద్ద మామిడిపండు దొరికింది.","\"ఇది నాకే\" అనుకుంది. అప్పుడే తమ్ముడు రవి ఆశగా చూశాడు.","మీనా పండును రెండు ముక్కలు చేసి ఒకటి రవికి ఇచ్చింది.","రవి నవ్వాడు. ఆ నవ్వు చూసి మీనాకు పండు మరింత తియ్యగా అనిపించింది."]},
+{e:"🐢🌧️",t:"ధైర్యవంతుడైన తాబేలు",m:"నెమ్మదిగా అయినా ప్రయత్నం ఆపకూడదు.",p:["టిట్టూ అనే చిన్న తాబేలు కొండ ఎక్కి ఇంద్రధనస్సు చూడాలనుకుంది.","\"నువ్వు చాలా నెమ్మది\" అని కుందేలు అంది.","టిట్టూ ఒక్కో అడుగు వేస్తూ వెళ్ళింది. జారినా మళ్ళీ లేచింది.","సాయంత్రానికి కొండ పైకి చేరి అందమైన ఇంద్రధనస్సును చూసింది."]},
+{e:"🌙⭐",t:"నిద్రపోని చిన్న నక్షత్రం",m:"విశ్రాంతి తీసుకుంటే రేపు మరింత మెరుస్తాం.",p:["ఆకాశంలో తారా అనే చిన్న నక్షత్రం ఉండేది. దానికి నిద్రపోవడం ఇష్టం లేదు.","రాత్రంతా ఆడింది, గెంతింది. చందమామ “కొంచెం పడుకో” అన్నాడు.","మరుసటి రాత్రి తారా అలసిపోయి సరిగా మెరవలేకపోయింది.","తారా మేఘం దుప్పటి కప్పుకుని హాయిగా నిద్రపోయింది. లేచాక ధగధగా మెరిసింది."]},
+{e:"🐰🛏️",t:"బన్నీ శుభరాత్రి",m:"పడుకునే ముందు కృతజ్ఞత చెప్పడం మంచి అలవాటు.",p:["బన్నీ అనే కుందేలు పిల్లకు పడుకునే సమయం అయింది.","అమ్మ అంది, “ఈ రోజు నీకు నచ్చినవాటికి శుభరాత్రి చెప్పు.”","“తియ్యని క్యారెట్, శుభరాత్రి! నా స్నేహితులారా, శుభరాత్రి!”","“అమ్మా, నీకు ధన్యవాదాలు” అని బన్నీ కళ్ళు మూసుకుంది. హాయిగా నిద్రపోయింది."]},
+{e:"🐘🌌",t:"గజ్జూ కలల పడవ",m:"ప్రశాంతమైన మనసుతో మంచి కలలు వస్తాయి.",p:["గజ్జూ అనే చిన్న ఏనుగుకు చీకటి అంటే కొంచెం భయం.","అమ్మ అంది, “కళ్ళు మూసి, మెల్లగా ఊపిరి తీసుకో.”","గజ్జూ ఒక కలల పడవను ఊహించింది. అది వెన్నెల నదిలో మెల్లగా సాగింది.","మిణుగురులు దీపాల్లా వెలిగాయి. భయం పోయింది, గజ్జూ నిద్రలోకి జారుకుంది."]}
+];
+const list=document.getElementById('list'),story=document.getElementById('story');
+const synth=window.speechSynthesis;
+const stop=()=>synth&&synth.cancel();
+S.forEach((s,i)=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<span class="cover c${i%4}">${s.e}</span><b>${s.t}</b>`;b.onclick=()=>{location.hash='s'+(i+1)};list.appendChild(b)});
+function show(){
+stop();const n=+location.hash.slice(2)-1,s=S[n];
+list.hidden=!!s;document.getElementById('hero').hidden=!!s;story.hidden=!s;if(!s)return;
+story.innerHTML=`<button class="btn" id="back">⬅ కథలు</button><button class="btn" id="play">🔊 వినండి</button><button class="btn" id="halt">⏹ ఆపు</button><div id="note"></div><span class="scene c${n%4}">${s.e}</span><h2>${s.t}</h2><div class="text" id="text"></div><div id="moral" class="moral"><b>🌟 నీతి:</b> ${s.m}</div><div class="nav"><button class="btn" id="prev">◀ ముందు</button><span id="count"></span><button class="btn" id="next">తర్వాత ▶</button></div>`;
+const $=id=>document.getElementById(id);let k=0;
+const page=()=>{stop();$('text').textContent=s.p[k];$('count').textContent=`${k+1} / ${s.p.length}`;$('prev').disabled=!k;$('next').disabled=k===s.p.length-1;$('moral').hidden=k!==s.p.length-1};
+$('prev').onclick=()=>{k--;page()};
+$('next').onclick=()=>{k++;page()};
+$('back').onclick=()=>{location.hash=''};
+$('halt').onclick=stop;
+$('play').onclick=()=>{
+if(!synth){$('note').textContent='ఈ ఫోన్‌లో ఆడియో పని చేయదు.';return}
+const voice=synth.getVoices().find(v=>v.lang.toLowerCase().startsWith('te'));
+$('note').textContent=voice?'':'తెలుగు వాయిస్ కనిపించలేదు. ఆడియో వినిపించకపోవచ్చు.';
+stop();const u=new SpeechSynthesisUtterance(s.p[k]);u.lang='te-IN';if(voice)u.voice=voice;u.rate=.85;synth.speak(u);
+};
+page();scrollTo(0,0);
+}
+addEventListener('hashchange',show);show();
+</script>
+<script>
+(()=>{
+const g=document.getElementById('game'),gb=document.getElementById('gbtn'),$=id=>document.getElementById(id);
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const Q=[["చింటూ ఏం పగలగొట్టాడు?",["పూలకుండీ","అద్దం","గ్లాసు"]],["చీమను ఎవరు కాపాడారు?",["పావురం","కాకి","కుందేలు"]],["మీనా పండును ఎవరితో పంచుకుంది?",["తమ్ముడు రవి","స్నేహితురాలు","పిల్లి"]],["కొండ ఎక్కింది ఎవరు?",["తాబేలు","ఏనుగు","చీమ"]],["నిద్రపోని నక్షత్రం పేరు ఏమిటి?",["తారా","మిన్నీ","బన్నీ"]]];
+const top=(t)=>`<button class="btn" data-go="${t}">⬅ వెనక్కి</button>`;
+function memory(){
+const c=mix([..."🐱🐜🐢🐰🐘🥭".match(/./gu)].flatMap(x=>[x,x]));let a=null,busy=false,found=0,moves=0;
+g.innerHTML=top('games')+`<h2>🧠 జంటలు కనుక్కోండి</h2><div class="tiles"></div><p id="msg"></p>`;
+const box=g.querySelector('.tiles');
+c.forEach(x=>{const b=document.createElement('button');b.className='tile';b.textContent='?';b.setAttribute('aria-label','card');
+b.onclick=()=>{if(busy||b===a||b.disabled)return;b.textContent=x;b.classList.add('open');
+if(!a){a=b;return}
+moves++;const p=a;a=null;
+if(p.textContent===x){p.disabled=b.disabled=true;if(++found===6)$('msg').innerHTML=`🎉 శభాష్! ${moves} ప్రయత్నాల్లో గెలిచారు. <button class="btn" id="again">మళ్ళీ ఆడు</button>`,$('again').onclick=memory}
+else{busy=true;setTimeout(()=>{for(const t of[p,b]){t.textContent='?';t.classList.remove('open')}busy=false},800)}};
+box.appendChild(b)});
+}
+function quiz(){
+const qs=mix([...Q]);let k=0,score=0;
+const ask=()=>{
+if(k===qs.length){g.innerHTML=top('games')+`<h2>🏆 మీ స్కోరు: ${score} / ${qs.length}</h2><button class="opt" id="again">మళ్ళీ ఆడు</button>`;$('again').onclick=quiz;return}
+const [q,o]=qs[k];g.innerHTML=top('games')+`<h2>${q}</h2><div id="opts"></div><p id="msg"></p>`;
+let done=false;
+mix([...o]).forEach(x=>{const b=document.createElement('button');b.className='opt';b.textContent=x;b.onclick=()=>{if(done)return;done=true;const ok=x===o[0];if(ok)score++;$('msg').textContent=ok?'✅ సరైన సమాధానం!':'❌ సరైన సమాధానం: '+o[0];const n=document.createElement('button');n.className='btn';n.textContent='తర్వాత ▶';n.onclick=()=>{k++;ask()};g.appendChild(n)};$('opts').appendChild(b)});
+};ask();
+}
+let timer,turn=()=>{};
+function snake(){
+clearInterval(timer);
+const N=12;
+g.innerHTML=top('games')+`<h2>🐍 పాము ఆట</h2><p id="msg">స్కోరు: 0</p><div id="board"></div><button class="opt" id="start">▶ ఆట మొదలు</button><div id="pad"><button data-d="0,-1" style="grid-area:u" aria-label="up">▲</button><button data-d="-1,0" style="grid-area:l" aria-label="left">◀</button><button data-d="1,0" style="grid-area:r" aria-label="right">▶</button><button data-d="0,1" style="grid-area:d" aria-label="down">▼</button></div>`;
+const cells=[...Array(N*N)].map(()=>$('board').appendChild(document.createElement('i')));
+let body,dir,next,food,score,running=false;
+const reset=()=>{body=[[5,6],[4,6],[3,6]];dir=next=[1,0];score=0;place()};
+const at=(p)=>p[1]*N+p[0];
+function place(){const free=cells.map((_,i)=>i).filter(i=>!body.some(p=>at(p)===i));const i=free[Math.random()*free.length|0];food=free.length?[i%N,i/N|0]:null}
+function draw(){cells.forEach(c=>{c.className='';c.textContent=''});body.forEach((p,i)=>cells[at(p)].className=i?'body':'head');if(food)cells[at(food)].textContent='🍎'}
+function end(t){clearInterval(timer);running=false;$('msg').textContent=`${t} స్కోరు: ${score}`;$('start').textContent='↻ మళ్ళీ ఆడు';$('start').hidden=false}
+function step(){
+dir=next;const n=[body[0][0]+dir[0],body[0][1]+dir[1]],eat=food&&at(n)===at(food)&&n[0]>=0&&n[0]<N;
+const solid=eat?body:body.slice(0,-1);
+if(n[0]<0||n[1]<0||n[0]>=N||n[1]>=N||solid.some(p=>at(p)===at(n)))return end('😊 ఆట ముగిసింది!');
+body.unshift(n);
+if(eat){score++;$('msg').textContent='స్కోరు: '+score;place();if(!food){draw();return end('🏆 గెలిచారు!')}}else body.pop();
+draw();
+}
+turn=(x,y)=>{if(running&&!(x===-dir[0]&&y===-dir[1]))next=[x,y]};
+$('start').onclick=()=>{reset();draw();running=true;$('msg').textContent='స్కోరు: 0';$('start').hidden=true;clearInterval(timer);timer=setInterval(step,320)};
+$('pad').querySelectorAll('button').forEach(b=>b.onclick=()=>turn(...b.dataset.d.split(',').map(Number)));
+reset();draw();
+}
+addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d&&location.hash==='#snake'){e.preventDefault();turn(...d)}});
+function route(){
+const v=location.hash.slice(1),on=['games','memory','quiz','snake'].includes(v),inStory=/^s\d+$/.test(v);
+g.hidden=!on;gb.hidden=on||inStory;
+if(!on)return;
+$('list').hidden=true;$('hero').hidden=true;
+clearInterval(timer);
+if(v==='snake')snake();else if(v==='memory')memory();else if(v==='quiz')quiz();
+else g.innerHTML=top('')+`<h2>🎮 ఆటలు</h2><button class="opt" data-go="memory">🧠 జంటల ఆట</button><button class="opt" data-go="quiz">❓ కథల క్విజ్</button><button class="opt" data-go="snake">🐍 పాము ఆట</button>`;
+scrollTo(0,0);
+}
+g.addEventListener('click',e=>{const t=e.target.dataset.go;if(t!==undefined)location.hash=t});
+gb.onclick=()=>{location.hash='games'};
+addEventListener('hashchange',route);route();
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
